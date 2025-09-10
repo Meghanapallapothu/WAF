@@ -1,0 +1,64 @@
+# SQL Injection Detection Rules
+drop tcp any any -> 127.0.0.1 3232 (
+    msg:"SQL Injection Attempt - Single Quote";
+    content:"%27";
+    sid:1000001;
+    rev:1;
+)
+
+drop tcp any any -> 127.0.0.1 3232 (
+    msg:"SQL Injection Attempt - UNION SELECT";
+    content:"UNION";
+    content:"SELECT";
+    sid:1000002;
+    rev:1;
+)
+
+drop tcp any any -> 127.0.0.1 3232 (
+    msg:"SQL Injection Attempt - OR condition";
+    content:"' OR '1'='1";
+    sid:1000003;
+    rev:1;
+)
+
+# XSS Detection Rules
+drop http any any -> 127.0.0.1 3232 (
+    msg:"XSS Attempt - script tag";
+    http_uri;
+    content:"<script";
+    sid:1000004;
+    rev:1;
+)
+
+drop http any any -> 127.0.0.1 3232 (
+    msg:"XSS Attempt - alert function";
+    http_uri;
+    content:"alert(";
+    sid:1000005;
+    rev:1;
+)
+
+drop http any any -> 127.0.0.1 3232 (
+    msg:"XSS Attempt - javascript protocol";
+    http_uri;
+    content:"javascript:";
+    sid:1000006;
+    rev:1;
+)
+
+# Command Injection Rules
+drop http any any -> 127.0.0.1 3232 (
+    msg:"Command Injection Attempt";
+    http_uri;
+    content:"; cat /etc/passwd";
+    sid:1000007;
+    rev:1;
+)
+
+drop http any any -> 127.0.0.1 3232 (
+    msg:"Command Injection - wget attempt";
+    http_uri;
+    content:"wget";
+    sid:1000008;
+    rev:1;
+)
